@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compte rendu & SWOT</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: #f6f7fb;
+        color: #1f2430;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 32px 20px 48px;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 28px;
+      }
+
+      header p {
+        margin: 0;
+        color: #5c6270;
+      }
+
+      .text-block {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      .text-block label {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 12px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 200px;
+        resize: vertical;
+        border-radius: 12px;
+        border: 1px solid #d9dce6;
+        padding: 14px;
+        font-size: 15px;
+        background: #fdfdff;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .controls button,
+      .download {
+        border: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .controls button {
+        background: #1f6feb;
+        color: #fff;
+      }
+
+      .controls button.secondary {
+        background: #fff;
+        color: #1f2430;
+        border: 1px solid #cbd1e1;
+      }
+
+      .controls button:hover,
+      .download:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(31, 111, 235, 0.18);
+      }
+
+      .carousel {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .carousel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .carousel-header h2 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .carousel-nav {
+        display: flex;
+        gap: 8px;
+      }
+
+      .carousel-nav button {
+        border: 1px solid #cbd1e1;
+        background: #fff;
+        border-radius: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .swot-card {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+      }
+
+      .swot-quadrant {
+        background: #f7f8fc;
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid #e0e4f0;
+      }
+
+      .swot-quadrant h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+
+      .swot-quadrant ul {
+        margin: 0;
+        padding-left: 18px;
+        color: #3f4655;
+      }
+
+      .swot-title {
+        font-weight: 700;
+        color: #1f2430;
+      }
+
+      .download {
+        align-self: flex-end;
+        background: #0f172a;
+        color: #fff;
+      }
+
+      @media (max-width: 720px) {
+        .carousel-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .download {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>Compte rendu & SWOT</h1>
+        <p>Insérez votre compte rendu, puis parcourez les modèles SWOT proposés.</p>
+      </header>
+
+      <section class="text-block">
+        <label for="resume">Compte rendu (texte long)</label>
+        <textarea id="resume" placeholder="Saisissez ici votre compte rendu détaillé..."></textarea>
+        <div class="controls" aria-label="Actions principales">
+          <button type="button">Générer</button>
+          <button type="button" class="secondary">Éditer</button>
+          <button type="button" class="secondary">Visualiser</button>
+        </div>
+      </section>
+
+      <section class="carousel" aria-live="polite">
+        <div class="carousel-header">
+          <h2>Carrousel SWOT</h2>
+          <div class="carousel-nav">
+            <button type="button" id="prev">← Précédent</button>
+            <button type="button" id="next">Suivant →</button>
+          </div>
+        </div>
+        <p class="swot-title" id="swot-title"></p>
+        <div class="swot-card" id="swot-card"></div>
+      </section>
+
+      <button type="button" class="download" id="download">Télécharger</button>
+    </main>
+
+    <script>
+      const swots = [
+        {
+          title: "SWOT - Lancement produit",
+          strengths: ["Prototype fonctionnel", "Équipe experte", "Roadmap claire"],
+          weaknesses: ["Budget limité", "Manque de notoriété"],
+          opportunities: ["Marché en croissance", "Partenariats possibles"],
+          threats: ["Concurrence agressive", "Réglementations mouvantes"],
+        },
+        {
+          title: "SWOT - Service client",
+          strengths: ["Satisfaction élevée", "Support multilingue"],
+          weaknesses: ["Temps de réponse variable", "Processus manuel"],
+          opportunities: ["Automatisation", "Programmes de fidélité"],
+          threats: ["Attentes clients en hausse", "Turnover"],
+        },
+        {
+          title: "SWOT - Transformation digitale",
+          strengths: ["Données centralisées", "Leadership engagé"],
+          weaknesses: ["Outils hétérogènes", "Compétences à renforcer"],
+          opportunities: ["Nouvelle tech IA", "Optimisation des coûts"],
+          threats: ["Cyber-risques", "Adoption lente"],
+        },
+      ];
+
+      let currentIndex = 0;
+      const title = document.getElementById("swot-title");
+      const card = document.getElementById("swot-card");
+
+      const renderSwot = (index) => {
+        const swot = swots[index];
+        title.textContent = swot.title;
+        card.innerHTML = "";
+
+        const quadrants = [
+          { label: "Forces", items: swot.strengths },
+          { label: "Faiblesses", items: swot.weaknesses },
+          { label: "Opportunités", items: swot.opportunities },
+          { label: "Menaces", items: swot.threats },
+        ];
+
+        quadrants.forEach((quadrant) => {
+          const block = document.createElement("div");
+          block.className = "swot-quadrant";
+          const heading = document.createElement("h3");
+          heading.textContent = quadrant.label;
+          const list = document.createElement("ul");
+          quadrant.items.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            list.appendChild(li);
+          });
+          block.appendChild(heading);
+          block.appendChild(list);
+          card.appendChild(block);
+        });
+      };
+
+      document.getElementById("prev").addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + swots.length) % swots.length;
+        renderSwot(currentIndex);
+      });
+
+      document.getElementById("next").addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % swots.length;
+        renderSwot(currentIndex);
+      });
+
+      document.getElementById("download").addEventListener("click", () => {
+        const content = document.getElementById("resume").value || "";
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "compte-rendu.txt";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      renderSwot(currentIndex);
+    </script>
+  </body>
+</html>
